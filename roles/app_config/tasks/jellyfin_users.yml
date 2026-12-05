@@ -51,13 +51,27 @@
     label: "{{ item.key }}"
   register: _app_config_jf_images
 
-# Only for users without one, so a picture you change in Jellyfin stays.
+# What Jellyfin keeps for each user: users/<name>/profile.<jpg|png> in its folder.
+- name: Jellyfin | Read the pictures Jellyfin has
+  ansible.builtin.stat:
+    path: >-
+      {{ homelab_stack_dirs.media }}/appdata/jellyfin/users/{{ item.key }}/profile.{{
+         'png' if item.value is search('\\.png$') else 'jpg' }}
+    checksum_algorithm: sha256
+  loop: "{{ app_config_jellyfin_images | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  register: _app_config_jf_stored_images
+
+# The file in config/ is the picture, so one you change in Jellyfin is set back. Seerr and
+# SuggestArr show Jellyfin's picture of the user, so this is the one place.
 - name: Jellyfin | Profile pictures
   vars:
     _user: >-
       {{ (_app_config_jf_users.json
           + (_app_config_jf_new_users.results | selectattr('json', 'defined') | map(attribute='json')))
          | selectattr('Name', 'equalto', item.item.key) | first | default({'PrimaryImageTag': 'none'}) }}
+    _stored: "{{ _app_config_jf_stored_images.results[ansible_loop.index0].stat }}"
   ansible.builtin.uri:
     url: "{{ app_config_urls.jellyfin }}/Users/{{ _user.Id }}/Images/Primary"
     method: POST
@@ -71,7 +85,11 @@
   loop: "{{ _app_config_jf_images.results }}"
   loop_control:
     label: "{{ item.item.key }}"
-  when: _user.PrimaryImageTag is not defined
+    extended: true
+  when: >-
+    _user.PrimaryImageTag is not defined
+    or not _stored.exists
+    or _stored.checksum != (item.content | b64decode | hash('sha256'))
   changed_when: true
 
 # The web app keeps each user's home screen and Dashboard theme as its display preferences
