@@ -23,6 +23,26 @@
     mode: "0755"
   when: homelab_jellyfin_theme | length > 0
 
+# Recyclarr 9 is a server: the schedule lives in its settings.yml, and it needs an API key of at
+# least 32 characters (only used between the container and itself; derived, so a run changes nothing).
+- name: Write Recyclarr's settings
+  ansible.builtin.copy:
+    content: |
+      server:
+        schedule:
+          cron: "{{ media_stack_recyclarr_schedule }}"
+        logging:
+          format: text
+    dest: "{{ homelab_stack_dirs.media }}/appdata/recyclarr/settings.yml"
+    mode: "0644"
+
+- name: Write Recyclarr's API key
+  ansible.builtin.copy:
+    content: "RECYCLARR_API_KEY={{ (homelab_password ~ ':recyclarr') | hash('sha256') }}\n"
+    dest: "{{ homelab_stack_dirs.media }}/recyclarr.env"
+    mode: "0600"
+  no_log: true
+
 - name: Deploy docker-compose.yml
   ansible.builtin.template:
     src: docker-compose.yml.j2
