@@ -102,11 +102,22 @@ class State:
         self._write(".failed-commit", commits + "\n", in_repo=True)
         self._write(".last-failure", "\n".join([when, commits.split()[0], task, error]) + "\n", in_repo=True)
 
-    def succeed(self):
+    def succeed(self, commits):
+        """A deploy worked: the failure is forgotten and these commits are what the server runs."""
         try:
             os.remove(self._path(".failed-commit", in_repo=True))
         except FileNotFoundError:
             pass
+        self._write("deployed", commits)
+
+    def deployed(self):
+        """(main commit, config commit) of the last deploy that worked, else None. What a deploy is
+        compared with: a checkout or pull by hand in either repo does not make it look up to date."""
+        text = self._read("deployed")
+        if text is None:
+            return None
+        main, _, config = text.strip().partition(" ")
+        return main, config
 
     def last_failure(self):
         """(when, commit, text) of the last failed deploy, else None."""

@@ -149,10 +149,17 @@ class Deploy:
             print(f"git fetch failed: {output.strip()}", file=sys.stderr)   # in the journal
             return None
         new = self.git("rev-parse", "FETCH_HEAD")[1].strip()
-        old = self.git("rev-parse", "HEAD")[1].strip()
         config = f"{self.repo}/config"
+        # What is checked out now; the first time, and when a commit is gone, that is also what runs.
+        old = self.git("rev-parse", "HEAD")[1].strip()
         config_old = self.git("rev-parse", "HEAD", repo=config)[1].strip() if os.path.isdir(config) else ""
         config_new = config_old
+        # What the last working deploy ran: this is what a new commit is compared with.
+        ran_main, ran_config = self.state.deployed() or ("", "")
+        if ran_main and self.git("cat-file", "-e", f"{ran_main}^{{commit}}")[0] == 0:
+            old = ran_main
+        if ran_config and config_old and self.git("cat-file", "-e", f"{ran_config}^{{commit}}", repo=config)[0] == 0:
+            config_old = ran_config
         # Your config repo is fetched with your own SSH key: a deploy key fits one repo only.
         own = {k: v for k, v in self.env.items() if k != "GIT_SSH_COMMAND"}
         if config_old and self.git("fetch", "--quiet", repo=config, env=own)[0] == 0:
@@ -208,7 +215,7 @@ class Deploy:
         self.notify(f"🔄 <b>Updating</b>\n{changes}")
 
         # Only new images can change the app data, so only then back up.
-        backup = self.git("diff", "--quiet", "HEAD", "FETCH_HEAD", "--", "roles/*_stack/defaults/main.yml")[0] != 0
+        backup = self.git("diff", "--quiet", old, "FETCH_HEAD", "--", "roles/*_stack/defaults/main.yml")[0] != 0
         if backup and not self.back_up():
             self.state.fail(commits, time.strftime("%F %R"), "The backup failed", "")
             self.notify("❌ <b>Update skipped</b>\nBackup failed\njournalctl -u homelab-autodeploy")
@@ -224,7 +231,7 @@ class Deploy:
         log = []
         if self.deploy_playbook(log):
             self.report(log)
-            self.state.succeed()
+            self.state.succeed(f"{new} {config_new}".strip())
             seconds = int(time.monotonic() - self.started)
             described = version(self.git("describe", "--tags", "--always", "HEAD")[1].strip())
             self.notify(f'✅ <b>Updated to <a href="{self.web}/commit/{new}">{escape(described)}</a></b> in {seconds // 60}m {seconds % 60}s')
