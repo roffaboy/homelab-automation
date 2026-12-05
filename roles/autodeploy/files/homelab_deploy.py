@@ -143,7 +143,10 @@ class Deploy:
         """(old, new, config_old, config_new): the commits of this copy and of GitHub, for main and for
         your config repo, or None when GitHub can't be reached."""
         ssh = {**self.env, "GIT_SSH_COMMAND": f"ssh -i {self.env['HOMELAB_SSH_KEY']} -o IdentitiesOnly=yes"}
-        if self.git("fetch", "--quiet", "--tags", "origin", "main", env=ssh)[0]:
+        # --force: a release moved to another commit would otherwise make every fetch fail.
+        code, output = self.git("fetch", "--quiet", "--force", "--tags", "origin", "main", env=ssh)
+        if code:
+            print(f"git fetch failed: {output.strip()}", file=sys.stderr)   # in the journal
             return None
         new = self.git("rev-parse", "FETCH_HEAD")[1].strip()
         old = self.git("rev-parse", "HEAD")[1].strip()
