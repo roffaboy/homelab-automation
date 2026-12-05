@@ -41,9 +41,25 @@
   check_mode: false
   no_log: true
 
+# The Jellyfin user whose watching your suggestions follow (app_config_suggestarr_jellyfin_user).
+- name: SuggestArr | Read the Jellyfin users
+  ansible.builtin.uri:
+    url: "{{ app_config_urls.jellyfin }}/Users"
+    headers:
+      Authorization: MediaBrowser Token="{{ _app_config_jellyfin_api_key }}"
+  register: _app_config_suggestarr_jf_users
+  check_mode: false
+  no_log: true
+
 # A save replaces every setting; the module sends the ones you set in SuggestArr along. Its
 # "integrations" are kept by SuggestArr itself and not sent back.
+# SELECTED_USERS are the accounts SuggestArr monitors; a job only scans users in that list, so
+# with it empty every run is skipped ("No monitored media account linked").
 - name: SuggestArr | Settings
+  vars:
+    _user: >-
+      {{ _app_config_suggestarr_jf_users.json
+         | selectattr('Name', 'equalto', app_config_suggestarr_jellyfin_user) | first }}
   rest_settings:
     url: "{{ app_config_urls.suggestarr }}/api/config/fetch"
     write_url: "{{ app_config_urls.suggestarr }}/api/config/save"
@@ -59,6 +75,7 @@
            'SEER_API_URL': 'http://seerr:5055',
            'SEER_TOKEN': _app_config_seerr_key,
            'TMDB_API_KEY': app_config_tmdb_api_key,
+           'SELECTED_USERS': [{'id': _user.Id, 'name': _user.Name}],
          }) | combine({'SIMKL_CLIENT_ID': app_config_simkl_client_id} if app_config_simkl_client_id else {})
             | combine({'OMDB_API_KEY': app_config_omdb_api_key, 'FILTER_RATING_SOURCE': 'both'}
                       if app_config_omdb_api_key else {}) }}
@@ -109,15 +126,6 @@
     headers:
       Authorization: "Bearer {{ _app_config_suggestarr_login.json.access_token }}"
   register: _app_config_suggestarr_links
-  check_mode: false
-  no_log: true
-
-- name: SuggestArr | Read the Jellyfin users
-  ansible.builtin.uri:
-    url: "{{ app_config_urls.jellyfin }}/Users"
-    headers:
-      Authorization: MediaBrowser Token="{{ _app_config_jellyfin_api_key }}"
-  register: _app_config_suggestarr_jf_users
   check_mode: false
   no_log: true
 
