@@ -42,7 +42,7 @@ jobs:
         run: |
           cp -r config.example config
           echo ci >.vault_pass
-      - uses: ansible/ansible-lint@v26.11.0
+      - uses: ansible/ansible-lint@v26.11.1
 
   # The unit tests of the modules, on both Ubuntu versions, next to the lint: the two have another
   # Python and so another ansible-core (requirements.txt), and the modules run inside it. They have
