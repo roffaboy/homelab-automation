@@ -175,9 +175,10 @@ services:
   recyclarr:
     image: {{ media_stack_images.recyclarr }}
     user: "{{ homelab_uid }}:{{ homelab_gid }}"
+    # A server since v9: it syncs on the schedule in settings.yml and refuses to start without an API key.
+    env_file: recyclarr.env
     environment:
       TZ: {{ homelab_tz }}
-      CRON_SCHEDULE: "{{ media_stack_recyclarr_schedule }}"
     volumes:
       - {{ homelab_stack_dirs.media }}/appdata/recyclarr:/config
     depends_on:
