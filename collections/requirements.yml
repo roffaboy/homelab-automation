@@ -2,7 +2,9 @@
 collections:
   - name: community.docker
     version: ">=5.0.0,<6.0.0"
-  - name: community.crypto   # the deploy key
+  # community.crypto: the deploy key. (A comment on the same line as a name breaks Renovate's lookup.)
+  - name: community.crypto
     version: ">=3.0.0,<4.0.0"
-  - name: ansible.posix   # sysctl
+  # ansible.posix: sysctl
+  - name: ansible.posix
     version: ">=2.0.0,<3.0.0"
