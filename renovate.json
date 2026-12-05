@@ -33,6 +33,19 @@
       ],
       "groupName": "patch updates",
       "automerge": true
+    },
+    {
+      "description": "Minor updates merge by themselves too, once CI passes; Jellyfin stays manual (the Holyfin theme is only tested on one version)",
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "matchDepNames": [
+        "!/jellyfin/"
+      ],
+      "groupName": "minor updates",
+      "automerge": true
     }
-  ]
+  ],
+  "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "strict"
 }
