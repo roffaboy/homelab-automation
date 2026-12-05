@@ -2,7 +2,7 @@
 download_stack_images:
   gluetun: qmcgaw/gluetun:v3.41.3
   qbittorrent: docker.io/linuxserver/qbittorrent:5.3.1_v2.1.3-ls491
-  prowlarr: docker.io/linuxserver/prowlarr:3.0.2.5780-ls169
+  prowlarr: docker.io/linuxserver/prowlarr:3.1.0.5799-ls171
   flaresolverr: ghcr.io/flaresolverr/flaresolverr:v3.5.2
   cleanuparr: ghcr.io/cleanuparr/cleanuparr:2.11.3
   autoheal: willfarrell/autoheal:1.2.0
