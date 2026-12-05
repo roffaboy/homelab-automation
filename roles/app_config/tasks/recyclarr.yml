@@ -5,6 +5,18 @@
     dest: "{{ homelab_stack_dirs.media }}/appdata/recyclarr/recyclarr.yml"
     mode: "0600"
   diff: false   # contains API keys
+  register: _app_config_recyclarr_config
+
+# Recyclarr 9 is a server that reads its config when it starts (it has none yet on a first install,
+# and a sync then says "No instances are configured").
+- name: Recyclarr | Start again with the new config
+  community.docker.docker_compose_v2:
+    project_src: "{{ homelab_stack_dirs.media }}"
+    services: [recyclarr]
+    recreate: always
+    wait: true
+    wait_timeout: 120
+  when: _app_config_recyclarr_config is changed and not ansible_check_mode
 
 # Recyclarr also syncs on its own schedule; this applies the config right away.
 - name: Recyclarr | Sync TRaSH profiles, custom formats and naming
