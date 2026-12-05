@@ -161,6 +161,18 @@ class Deploys(Case):
         with open(f"{self.config}/settings.yml") as file:
             self.assertEqual(file.read(), "a: 2")
 
+    def test_a_pull_by_hand_does_not_hide_new_commits_from_the_deploy(self):
+        state = homelab_common.State(self.state, self.repo)
+        state.succeed(f"{git(self.repo, 'rev-parse', 'HEAD')} {git(self.config, 'rev-parse', 'HEAD')}")
+        commit(self.github, "provision.yml", "v2", "pulled by hand")
+        commit(self.config_github, "settings.yml", "a: 2", "config pulled by hand")
+        for path in (self.repo, self.config):
+            git(path, "pull", "-q", "--ff-only")
+        self.assertEqual(self.go(), 0)
+        self.assertEqual(len(self.playbook_runs()), 1)       # still new for the server: it ran the old ones
+        self.assertEqual(self.go(), 0)
+        self.assertEqual(len(self.playbook_runs()), 1)       # and now it has run these
+
     def test_a_config_commit_you_have_not_pushed_is_not_new(self):
         commit(self.config, "settings.yml", "a: 3", "local only")
         self.assertEqual(self.go(), 0)
