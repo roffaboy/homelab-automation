@@ -46,7 +46,7 @@ def deploy():
     if run("systemctl", "is-active", "homelab-autodeploy.service") == "activating":
         return "A deploy is already running."
     subprocess.run(["systemctl", "start", "--no-block", "homelab-autodeploy.service"], check=True, timeout=30)
-    return "Checking GitHub now. When main has changed, the deploy reports here; otherwise nothing follows."
+    return "Checking GitHub now, for main and for your config repo. When either has changed, the deploy reports here; otherwise nothing follows."
 
 
 def hold():
