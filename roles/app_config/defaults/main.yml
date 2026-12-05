@@ -167,7 +167,7 @@ app_config_jellyfin_css: ""
 # like on Netflix (with a password). Without it they stay hidden, Jellyfin's default.
 app_config_jellyfin_profile_tiles: false
 # Optional: a profile picture per user, a file in config/ (config.example/jellyfin.yml). Set when
-# the user has none yet.
+# the user has none or another picture; Seerr and SuggestArr show this one too.
 app_config_jellyfin_images: {}
 # Plugins by name, from Jellyfin's catalog or the repositories below, installed when missing.
 # Intro Skipper finds intros and credits so you can skip them. Jellyfin Enhanced adds features to

@@ -166,3 +166,33 @@
       name: Default Automation
       user_ids: ["{{ _user.Id }}"]
   no_log: true
+
+# SuggestArr shows the picture of the linked Seerr user when there is one, else that of the Jellyfin
+# user. Your login is linked to your Seerr user, so it shows the same picture as Seerr and Jellyfin.
+- name: SuggestArr | Read the Seerr users
+  ansible.builtin.uri:
+    url: "{{ app_config_urls.seerr }}/api/v1/user?take=100"
+    headers:
+      X-Api-Key: "{{ _app_config_seerr_key }}"
+  register: _app_config_suggestarr_seerr_users
+  check_mode: false
+  no_log: true
+
+- name: SuggestArr | Link your account to your Seerr user
+  vars:
+    _seerr_user: >-
+      {{ _app_config_suggestarr_seerr_users.json.results
+         | selectattr('jellyfinUsername', 'defined')
+         | selectattr('jellyfinUsername', 'equalto', homelab_username) | first | default({}) }}
+  ansible.builtin.uri:
+    url: "{{ app_config_urls.suggestarr }}/api/users/{{ _app_config_suggestarr_me.json.id }}/permissions"
+    method: POST
+    headers:
+      Authorization: "Bearer {{ _app_config_suggestarr_login.json.access_token }}"
+    body_format: json
+    body:
+      seer_user_id: "{{ _seerr_user.id }}"
+  when: _seerr_user.id is defined
+  # Setting the same link again changes nothing, so this never counts as a change.
+  changed_when: false
+  no_log: true

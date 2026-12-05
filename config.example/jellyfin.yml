@@ -11,7 +11,7 @@
 # Your login and the users from the vault as tiles on the login screen, like Netflix profiles.
 # app_config_jellyfin_profile_tiles: true
 
-# A profile picture per user, a JPEG or PNG in this folder. Set when the user has none yet.
+# A profile picture per user, a JPEG or PNG in this folder. Seerr and SuggestArr show it too.
 # app_config_jellyfin_images:
 #   admin: images/admin.jpg
 
