@@ -184,8 +184,7 @@
     body_format: json
     body:
       seer_user_id: "{{ _seerr_user.id }}"
-  when: >-
-    _seerr_user.id is defined
-    and (_app_config_suggestarr_me.json.seer_user_id | default(none)) != _seerr_user.id
-  changed_when: true
+  when: _seerr_user.id is defined
+  # Setting the same link again changes nothing, so this never counts as a change.
+  changed_when: false
   no_log: true
