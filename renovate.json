@@ -44,6 +44,14 @@
       ],
       "groupName": "minor updates",
       "automerge": true
+    },
+    {
+      "description": "requirements.txt has two ansible-core lines; the Python < 3.13 one (Ubuntu 24.04) is a range that must stay on 2.21, because 2.22 needs Python 3.13. Only the pinned line for newer Python moves.",
+      "matchPackageNames": [
+        "ansible-core"
+      ],
+      "matchCurrentValue": ">=2.21,<2.22",
+      "enabled": false
     }
   ],
   "minimumReleaseAge": "3 days",
