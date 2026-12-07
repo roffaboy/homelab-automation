@@ -43,3 +43,10 @@ layout:
     tab: Accounts
   Other:
     tab: Accounts
+{# Your own groups (app_config_accounts) in the same tab; a group not named here is shown below the tabs. #}
+{% set _own = app_config_accounts | default([]) | map(attribute='group', default='Other') | unique
+              | reject('in', ['Network', 'Control', 'Suggestions', 'Subtitles', 'Backup', 'Other']) | list %}
+{% for group in _own %}
+  {{ group }}:
+    tab: Accounts
+{% endfor %}
