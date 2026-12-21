@@ -1,0 +1,11 @@
+---
+# Ansible managed
+# The accounts outside this server that it uses, by what they are for, in their own tab.
+- Mine:
+    - Own tool:
+        - href: http://tool.example.invalid
+          icon: mdi-tools
+- Other:
+    - Other tool:
+        - href: http://other.example.invalid
+          abbr: Ot

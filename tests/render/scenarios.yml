@@ -1,0 +1,109 @@
+---
+# Named variable sets for the golden renders. Every scenario pins what depends on the machine that
+# renders (GPU, VPN, config dir), so the goldens are the same on a laptop, the server and CI.
+# `templates: all` renders every template; a list renders only those (role/file.j2). all-on is the
+# full set; every other scenario lists only the templates whose text differs from it, so a golden
+# that would be a copy of all-on's is not stored again.
+all-on:
+  templates: all
+  vars:
+    homelab_gpu: true
+    homelab_vpn: true
+    homelab_config_dir: "{{ render_fixture_dir }}/config-full"
+    homelab_monitoring: true
+    homelab_homepage: true
+    homelab_bazarr: true
+    homelab_books: true
+    homelab_suggestarr: true
+    homelab_jellyfin_theme: light
+    homelab_backup_remote: "gdrive:Backup/homelab"
+    homelab_torrent_port_forwarded: true
+    app_config_github_repo: example/homelab
+    app_config_github_token: gh-test-token
+    app_config_recyclarr_block_x265_hd: true
+    app_config_accounts:
+      - name: Own tool
+        group: Mine
+        url: http://tool.example.invalid
+        icon: mdi-tools
+      - name: Other tool
+        url: http://other.example.invalid
+    _app_config_accounts:
+      - name: Own tool
+        group: Mine
+        url: http://tool.example.invalid
+        icon: mdi-tools
+      - name: Other tool
+        url: http://other.example.invalid
+all-off:
+  templates:
+    - app_config/homepage-bookmarks.yaml.j2
+    - app_config/homepage-services.yaml.j2
+    - app_config/recyclarr.yml.j2
+    - backup/homelab-backup-verify.sh.j2
+    - backup/homelab-backup.service.j2
+    - backup/homelab-backup.sh.j2
+    - download_stack/docker-compose.yml.j2
+    - media_stack/docker-compose.yml.j2
+    - media_stack/jellyfin-theme.sh.j2
+    - monitoring_stack/docker-compose.yml.j2
+    - monitoring_stack/homepage-custom.css.j2
+    - monitoring_stack/homepage-settings.yaml.j2
+  vars:
+    homelab_gpu: false
+    homelab_vpn: false
+    homelab_config_dir: "{{ render_fixture_dir }}/no-config"
+    homelab_monitoring: false
+    homelab_homepage: false
+    homelab_bazarr: false
+    homelab_books: false
+    homelab_suggestarr: false
+    homelab_jellyfin_theme: ""
+    homelab_backup_remote: ""
+    homelab_torrent_port_forwarded: false
+    app_config_github_repo: ""
+    app_config_github_token: ""
+    app_config_recyclarr_block_x265_hd: false
+    app_config_accounts: []
+    _app_config_accounts: []
+# Values that differ from every default, so a variable swapped for another one is caught.
+sentinel-values:
+  templates:
+    - app_config/homepage-bookmarks.yaml.j2
+    - app_config/homepage-services.yaml.j2
+    - app_config/recyclarr.yml.j2
+    - backup/homelab-backup-verify.sh.j2
+    - backup/homelab-backup.service.j2
+    - backup/homelab-backup.sh.j2
+    - books_stack/docker-compose.yml.j2
+    - download_stack/docker-compose.yml.j2
+    - download_stack/qBittorrent.conf.j2
+    - media_stack/docker-compose.yml.j2
+    - media_stack/jellyfin-theme.sh.j2
+    - monitoring_stack/docker-compose.yml.j2
+    - monitoring_stack/homepage-custom.css.j2
+    - monitoring_stack/homepage-settings.yaml.j2
+  vars:
+    homelab_gpu: false
+    homelab_vpn: true
+    homelab_config_dir: "{{ render_fixture_dir }}/no-config"
+    homelab_uid: 4242
+    homelab_gid: 4343
+    homelab_tz: Pacific/Test
+    homelab_publish_ip: 198.51.100.7
+    homelab_docker_network: sentinel_net
+    homelab_ports:
+      qbittorrent: 18080
+      prowlarr: 19696
+      radarr: 17878
+      sonarr: 18989
+      bazarr: 16767
+      jellyfin: 18096
+      seerr: 15055
+      grafana: 13000
+      prometheus: 19090
+      homepage: 13001
+      calibre: 18083
+      cleanuparr: 21011
+      maintainerr: 16246
+      suggestarr: 15000

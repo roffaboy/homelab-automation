@@ -1,0 +1,5 @@
+---
+# The strictest profile; the repo passes it today. Never run with --fix: it rewrites tasks.
+profile: production
+exclude_paths:
+  - tests/golden/   # rendered output, not source

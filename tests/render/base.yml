@@ -1,0 +1,21 @@
+---
+# Dummy values for what the real run gets from config/ and from the running apps. Never real
+# secrets: the goldens are committed.
+vault_homelab_user: tester
+vault_homelab_password: dummy-password
+vault_admin_email: admin@example.invalid
+vault_telegram_bot_token: "123:TEST"
+vault_telegram_chat_id: 42
+vault_homelab_repo: git@github.com:example/homelab.git
+vault_backup_password: dummy-backup-password
+# The API keys the apps generate (read from their config files by the playbook).
+_app_config_api_keys:
+  radarr: radarr-test-key
+  sonarr: sonarr-test-key
+  prowlarr: prowlarr-test-key
+_app_config_jellyfin_api_key: jellyfin-test-key
+_app_config_seerr_key: seerr-test-key
+_app_config_bazarr_key: bazarr-test-key
+_app_config_accounts: []
+# Facts and files of the machine that renders: pinned in every scenario (scenarios.yml).
+homelab_lan_ip: 192.0.2.10

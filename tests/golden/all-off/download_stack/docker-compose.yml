@@ -1,0 +1,115 @@
+---
+# Ansible managed
+name: download-stack
+
+networks:
+  default:
+    name: homelab_network
+    external: true
+
+services:
+  qbittorrent:
+    image: docker.io/linuxserver/qbittorrent:pinned
+    # No VPN. The alias keeps the address the other apps use.
+    networks:
+      default:
+        aliases:
+          - gluetun
+    ports:
+      - "0.0.0.0:8080:8080"
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: Etc/UTC
+      UMASK: "002"
+      WEBUI_PORT: "8080"
+      TORRENTING_PORT: "6881"
+    volumes:
+      - /home/tester/srv/download-stack/appdata/qbittorrent:/config
+      - /home/tester/srv/media-data:/data
+    healthcheck:
+      # Fails when the VPN is down or gluetun restarted underneath it; autoheal then
+      # restarts qBittorrent so it re-attaches to gluetun's network.
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "--max-time"
+        - "15"
+        - "-o"
+        - "/dev/null"
+        - "https://www.cloudflare.com/cdn-cgi/trace"
+      interval: 60s
+      timeout: 20s
+      retries: 3
+      start_period: 60s
+    labels:
+      autoheal: "true"
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  prowlarr:
+    image: docker.io/linuxserver/prowlarr:pinned
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: Etc/UTC
+      UMASK: "002"
+    volumes:
+      - /home/tester/srv/download-stack/appdata/prowlarr:/config
+    ports:
+      - "0.0.0.0:9696:9696"
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "-o"
+        - "/dev/null"
+        - "http://localhost:9696/ping"
+      interval: 60s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # No host port: it has no login. Prowlarr reaches it at http://flaresolverr:8191.
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:pinned
+    environment:
+      LOG_LEVEL: info
+      TZ: Etc/UTC
+    restart: unless-stopped
+
+  # Removes downloads that stay stalled or stuck on metadata; Radarr and Sonarr then
+  # blocklist the release and search again.
+  cleanuparr:
+    image: ghcr.io/cleanuparr/cleanuparr:pinned
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: Etc/UTC
+    volumes:
+      - /home/tester/srv/download-stack/appdata/cleanuparr:/config
+    ports:
+      - "0.0.0.0:11011:11011"
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "-o"
+        - "/dev/null"
+        - "http://localhost:11011/health"
+      interval: 60s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  autoheal:
+    image: willfarrell/autoheal:pinned
+    network_mode: none
+    environment:
+      AUTOHEAL_START_PERIOD: "300"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped

@@ -1,0 +1,89 @@
+---
+# Ansible managed
+# Links go to the server's LAN address; widgets and status dots reach the apps on the Docker
+# network.
+# Tiles by what they are for, grouped under tabs in settings.yaml (monitoring_stack).
+
+- Watch:
+    - Jellyfin:
+        icon: jellyfin.png
+        href: http://192.0.2.10:8096
+        siteMonitor: http://jellyfin:8096
+        widget:
+          type: jellyfin
+          version: 2
+          url: http://jellyfin:8096
+          key: jellyfin-test-key
+          enableBlocks: true
+          enableNowPlaying: true
+
+
+- Request:
+    - Seerr:
+        icon: seerr.png
+        href: http://192.0.2.10:5055
+        siteMonitor: http://seerr:5055
+        widget:
+          type: seerr
+          url: http://seerr:5055
+          key: seerr-test-key
+
+
+- Library:
+    - Radarr:
+        icon: radarr.png
+        href: http://192.0.2.10:7878
+        siteMonitor: http://radarr:7878
+        widget:
+          type: radarr
+          url: http://radarr:7878
+          key: radarr-test-key
+          enableQueue: true
+
+    - Sonarr:
+        icon: sonarr.png
+        href: http://192.0.2.10:8989
+        siteMonitor: http://sonarr:8989
+        widget:
+          type: sonarr
+          url: http://sonarr:8989
+          key: sonarr-test-key
+          enableQueue: true
+
+
+- Sources:
+    - Prowlarr:
+        icon: prowlarr.png
+        href: http://192.0.2.10:9696
+        siteMonitor: http://prowlarr:9696
+        widget:
+          type: prowlarr
+          url: http://prowlarr:9696
+          key: prowlarr-test-key
+
+    - qBittorrent:
+        icon: qbittorrent.png
+        href: http://192.0.2.10:8080
+        siteMonitor: http://gluetun:8080
+        widget:
+          type: qbittorrent
+          url: http://gluetun:8080
+          username: "tester"
+          password: "dummy-password"
+
+
+- Cleanup:
+    - Cleanuparr:
+        icon: cleanuparr.png
+        href: http://192.0.2.10:11011
+        siteMonitor: http://cleanuparr:11011/health
+
+    - Maintainerr:
+        icon: maintainerr.png
+        href: http://192.0.2.10:6246
+        siteMonitor: http://maintainerr:6246
+        widget:
+          type: maintainerr
+          url: http://maintainerr:6246
+          fields: ["reclaimable", "itemsHandled"]
+

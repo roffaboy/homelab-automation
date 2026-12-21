@@ -1,0 +1,10 @@
+---
+# Ansible managed
+name: monitoring-stack
+
+networks:
+  default:
+    name: homelab_network
+    external: true
+
+services:

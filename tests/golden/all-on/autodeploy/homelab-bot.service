@@ -1,0 +1,26 @@
+# Ansible managed
+[Unit]
+Description=Telegram bot for homelab deploys and status
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=tester
+EnvironmentFile=/etc/homelab-bot.env
+Environment=HOMELAB_REPO_DIR=/home/tester/srv/homelab
+Environment=HOMELAB_STATE_DIR=/var/lib/homelab
+Environment=HOMELAB_DATA_DIR=/home/tester/srv/media-data
+Environment=HOMELAB_REPO_URL=https://github.com/example/homelab
+ExecStart=/usr/local/bin/homelab-bot
+Restart=always
+RestartSec=30
+# /deploy starts the deploy service through polkit (homelab-bot.rules), so no sudo is needed.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+# Only the hold on automatic deploys (/hold, /main) is written.
+ReadWritePaths=/var/lib/homelab
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

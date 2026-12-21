@@ -1,0 +1,29 @@
+---
+# Renders the roles' templates for the golden-file tests (tests/). Never the real play: only
+# include_vars, set_fact and template, on localhost, into render_dest. A guard test enforces that.
+# Everything variable (var files, template list, scenario vars, destination) arrives as extra vars.
+- name: Render templates
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  tasks:
+    - name: Variable files, lowest precedence first
+      ansible.builtin.include_vars:
+        file: "{{ item }}"
+      loop: "{{ render_var_files }}"
+    # A Renovate bump changes only the tag; the goldens must not.
+    - name: Pin the image tags
+      ansible.builtin.set_fact:
+        "{{ item }}": >-
+          {{ dict(lookup('ansible.builtin.vars', item).keys() | zip(
+               lookup('ansible.builtin.vars', item).values() | map('regex_replace', ':[^:/]+$', ':pinned'))) }}
+      loop: "{{ render_image_dicts }}"
+    - name: Render
+      ansible.builtin.template:
+        src: "{{ item.src }}"
+        dest: "{{ render_dest }}/{{ item.dest }}"
+        mode: "0644"
+      loop: "{{ render_templates }}"
+      loop_control:
+        label: "{{ item.dest }}"

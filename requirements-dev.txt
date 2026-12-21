@@ -1,0 +1,6 @@
+# Tools for the tests and the lint (README, Tests). The server itself only needs requirements.txt.
+-r requirements.txt
+pytest==9.2.0
+pytest-regressions==3.0.0
+ruff==0.17.8
+ansible-lint==26.11.1
