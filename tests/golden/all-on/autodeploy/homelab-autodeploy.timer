@@ -1,0 +1,10 @@
+# Ansible managed
+[Unit]
+Description=Check GitHub for homelab changes every 10min
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=10min
+
+[Install]
+WantedBy=timers.target

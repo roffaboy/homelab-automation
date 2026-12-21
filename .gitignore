@@ -10,3 +10,5 @@ __pycache__/
 
 # GSD planning files (local only; they describe weak spots of this setup)
 .planning/
+.pytest_cache/
+.ruff_cache/

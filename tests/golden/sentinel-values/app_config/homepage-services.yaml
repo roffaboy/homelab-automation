@@ -1,0 +1,130 @@
+---
+# Ansible managed
+# Links go to the server's LAN address; widgets and status dots reach the apps on the Docker
+# network.
+# Tiles by what they are for, grouped under tabs in settings.yaml (monitoring_stack).
+
+- Watch:
+    - Jellyfin:
+        icon: jellyfin.png
+        href: http://192.0.2.10:18096
+        siteMonitor: http://jellyfin:8096
+        widget:
+          type: jellyfin
+          version: 2
+          url: http://jellyfin:8096
+          key: jellyfin-test-key
+          enableBlocks: true
+          enableNowPlaying: true
+
+
+- Request:
+    - Seerr:
+        icon: seerr.png
+        href: http://192.0.2.10:15055
+        siteMonitor: http://seerr:5055
+        widget:
+          type: seerr
+          url: http://seerr:5055
+          key: seerr-test-key
+
+
+- Read:
+    - Calibre-Web:
+        icon: calibre-web.png
+        href: http://192.0.2.10:18083
+        siteMonitor: http://calibre:8083
+        widget:
+          type: calibreweb
+          url: http://calibre:8083
+          username: "tester"
+          password: "dummy-password"
+
+
+- Library:
+    - Radarr:
+        icon: radarr.png
+        href: http://192.0.2.10:17878
+        siteMonitor: http://radarr:7878
+        widget:
+          type: radarr
+          url: http://radarr:7878
+          key: radarr-test-key
+          enableQueue: true
+
+    - Sonarr:
+        icon: sonarr.png
+        href: http://192.0.2.10:18989
+        siteMonitor: http://sonarr:8989
+        widget:
+          type: sonarr
+          url: http://sonarr:8989
+          key: sonarr-test-key
+          enableQueue: true
+
+    - Bazarr:
+        icon: bazarr.png
+        href: http://192.0.2.10:16767
+        siteMonitor: http://bazarr:6767
+        widget:
+          type: bazarr
+          url: http://bazarr:6767
+          key: bazarr-test-key
+
+
+- Sources:
+    - Prowlarr:
+        icon: prowlarr.png
+        href: http://192.0.2.10:19696
+        siteMonitor: http://prowlarr:9696
+        widget:
+          type: prowlarr
+          url: http://prowlarr:9696
+          key: prowlarr-test-key
+
+    - qBittorrent:
+        icon: qbittorrent.png
+        href: http://192.0.2.10:18080
+        siteMonitor: http://gluetun:18080
+        widget:
+          type: qbittorrent
+          url: http://gluetun:18080
+          username: "tester"
+          password: "dummy-password"
+
+
+- Cleanup:
+    - Cleanuparr:
+        icon: cleanuparr.png
+        href: http://192.0.2.10:21011
+        siteMonitor: http://cleanuparr:11011/health
+
+    - Maintainerr:
+        icon: maintainerr.png
+        href: http://192.0.2.10:16246
+        siteMonitor: http://maintainerr:6246
+        widget:
+          type: maintainerr
+          url: http://maintainerr:6246
+          fields: ["reclaimable", "itemsHandled"]
+
+
+- Monitoring:
+    - Grafana:
+        icon: grafana.png
+        href: http://192.0.2.10:13000
+        siteMonitor: http://grafana:3000
+        widget:
+          type: grafana
+          version: 2
+          url: http://grafana:3000
+          username: "tester"
+          password: "dummy-password"
+
+    - Prometheus:
+        icon: prometheus.png
+        siteMonitor: http://prometheus:9090
+        widget:
+          type: prometheus
+          url: http://prometheus:9090
+

@@ -1,0 +1,13 @@
+target-version = "py312"
+
+[lint]
+# Narrow on purpose: ruff's default set reports 111 findings here.
+select = ["F", "E722", "BLE001", "S110", "S112"]
+
+[lint.per-file-ignores]
+# Today's blind `except Exception`, as a baseline so new ones fail. Remove an entry when its file is fixed.
+"library/api_resource.py" = ["BLE001"]
+"library/rest_settings.py" = ["BLE001"]
+"library/servarr_resource.py" = ["BLE001"]
+"roles/autodeploy/files/homelab-bot.py" = ["BLE001"]
+"roles/autodeploy/files/homelab_common.py" = ["BLE001"]

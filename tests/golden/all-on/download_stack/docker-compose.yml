@@ -1,0 +1,137 @@
+---
+# Ansible managed
+name: download-stack
+
+networks:
+  default:
+    name: homelab_network
+    external: true
+
+services:
+  gluetun:
+    image: qmcgaw/gluetun:pinned
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      VPN_SERVICE_PROVIDER: custom
+      VPN_TYPE: wireguard
+      TZ: Etc/UTC
+      FIREWALL_VPN_INPUT_PORTS: "6881"
+    volumes:
+      - /home/tester/srv/download-stack/wireguard/wg0.conf:/gluetun/wireguard/wg0.conf:ro
+    ports:
+      # qBittorrent's WebUI, published here because qBittorrent shares gluetun's network.
+      - "0.0.0.0:8080:8080"
+    restart: unless-stopped
+
+  qbittorrent:
+    image: docker.io/linuxserver/qbittorrent:pinned
+    network_mode: service:gluetun
+    # Not service_healthy: when the VPN is slow to come up (no internet during the nightly
+    # backup), compose would leave qBittorrent stopped for good. Gluetun's firewall blocks
+    # traffic without the VPN, and autoheal restarts qBittorrent until it is up.
+    # restart: compose restarts qBittorrent with gluetun. A restart behind compose's back
+    # (docker restart, what autoheal does to gluetun) is not seen: that is what the health check is for.
+    depends_on:
+      gluetun:
+        condition: service_started
+        restart: true
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: Etc/UTC
+      UMASK: "002"
+      WEBUI_PORT: "8080"
+      TORRENTING_PORT: "6881"
+    volumes:
+      - /home/tester/srv/download-stack/appdata/qbittorrent:/config
+      - /home/tester/srv/media-data:/data
+    healthcheck:
+      # Fails when the VPN is down or gluetun restarted underneath it; autoheal then
+      # restarts qBittorrent so it re-attaches to gluetun's network.
+      # It also fails when qBittorrent has no DHT nodes: after a start while the VPN was not up yet
+      # its UDP can stay stuck, with every torrent hanging on its metadata, while a plain HTTPS
+      # request still works. The DHT part needs the WebUI to let localhost in without a login
+      # (app_config sets bypass_local_auth); until it does the answer is just "Forbidden", which has
+      # no node count, so only the internet part counts.
+      test:
+        - "CMD-SHELL"
+        - >-
+          curl -fsS --max-time 15 -o /dev/null https://www.cloudflare.com/cdn-cgi/trace &&
+          ! curl -s --max-time 10 http://localhost:8080/api/v2/transfer/info | grep -q '"dht_nodes":0,'
+      interval: 60s
+      timeout: 20s
+      retries: 3
+      start_period: 60s
+    labels:
+      autoheal: "true"
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  prowlarr:
+    image: docker.io/linuxserver/prowlarr:pinned
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: Etc/UTC
+      UMASK: "002"
+    volumes:
+      - /home/tester/srv/download-stack/appdata/prowlarr:/config
+    ports:
+      - "0.0.0.0:9696:9696"
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "-o"
+        - "/dev/null"
+        - "http://localhost:9696/ping"
+      interval: 60s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # No host port: it has no login. Prowlarr reaches it at http://flaresolverr:8191.
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:pinned
+    environment:
+      LOG_LEVEL: info
+      TZ: Etc/UTC
+    restart: unless-stopped
+
+  # Removes downloads that stay stalled or stuck on metadata; Radarr and Sonarr then
+  # blocklist the release and search again.
+  cleanuparr:
+    image: ghcr.io/cleanuparr/cleanuparr:pinned
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: Etc/UTC
+    volumes:
+      - /home/tester/srv/download-stack/appdata/cleanuparr:/config
+    ports:
+      - "0.0.0.0:11011:11011"
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "-o"
+        - "/dev/null"
+        - "http://localhost:11011/health"
+      interval: 60s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  autoheal:
+    image: willfarrell/autoheal:pinned
+    network_mode: none
+    environment:
+      AUTOHEAL_START_PERIOD: "300"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped

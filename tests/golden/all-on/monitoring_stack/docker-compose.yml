@@ -1,0 +1,103 @@
+---
+# Ansible managed
+name: monitoring-stack
+
+networks:
+  default:
+    name: homelab_network
+    external: true
+
+services:
+  prometheus:
+    image: prom/prometheus:pinned
+    user: "65534:65534"
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - /home/tester/srv/monitoring-stack/appdata/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - /home/tester/srv/monitoring-stack/appdata/prometheus/data:/prometheus
+    ports:
+      - "0.0.0.0:9090:9090"
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "-q"
+        - "-O"
+        - "/dev/null"
+        - "http://localhost:9090/-/healthy"
+      interval: 60s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:pinned
+    user: "472:472"
+    env_file: grafana.env
+    environment:
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      # What the links in the alerts open.
+      GF_SERVER_ROOT_URL: http://192.0.2.10:3000/
+      # No extra plugins (about 0.5 GB: CloudWatch, Loki, ...); Prometheus is built in.
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/provisioning/dashboards/home.json
+      TZ: Etc/UTC
+    volumes:
+      - /home/tester/srv/monitoring-stack/appdata/grafana/data:/var/lib/grafana
+      - /home/tester/srv/monitoring-stack/appdata/grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "0.0.0.0:3000:3000"
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "-q"
+        - "-O"
+        - "/dev/null"
+        - "http://localhost:3000/api/health"
+      interval: 60s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # No host ports: Prometheus scrapes node-exporter:9100 and cadvisor:8080.
+  node-exporter:
+    image: prom/node-exporter:pinned
+    command:
+      - --path.rootfs=/host
+      - --collector.textfile.directory=/textfile
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+      # Mounted on its own: node-exporter runs as nobody and can't walk through /home/<user>.
+      - ./appdata/node-exporter:/textfile:ro
+    restart: unless-stopped
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:pinned
+    privileged: true
+    devices:
+      - /dev/kmsg
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    restart: unless-stopped
+
+  # Start page with every app and live widgets. app_config writes its services.yaml (API keys).
+  homepage:
+    image: ghcr.io/gethomepage/homepage:pinned
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      HOMEPAGE_ALLOWED_HOSTS: "192.0.2.10,192.0.2.10:3001"
+    volumes:
+      - /home/tester/srv/monitoring-stack/appdata/homepage:/app/config
+    ports:
+      - "0.0.0.0:3001:3000"
+    restart: unless-stopped

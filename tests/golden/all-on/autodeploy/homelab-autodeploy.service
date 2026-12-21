@@ -1,0 +1,20 @@
+# Ansible managed
+[Unit]
+Description=Run the homelab playbook when GitHub has new commits
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=tester
+EnvironmentFile=/etc/homelab-autodeploy.env
+Environment=HOMELAB_AUTODEPLOY=1
+Environment=HOMELAB_REPO_DIR=/home/tester/srv/homelab
+Environment=HOMELAB_STATE_DIR=/var/lib/homelab
+Environment=HOMELAB_REPO_URL=https://github.com/example/homelab
+Environment=HOMELAB_SSH_KEY=/home/tester/.ssh/homelab_deploy
+Environment=HOMELAB_LOCK=/run/lock/homelab.lock
+Environment="HOMELAB_STACK_DIRS=/home/tester/srv/download-stack /home/tester/srv/media-stack /home/tester/srv/monitoring-stack /home/tester/srv/books-stack"
+Environment="HOMELAB_BACKUP_SKIP=prometheus/data grafana/data/plugins recyclarr/resources calibre/processed_books"
+Environment=HOMELAB_DATA_DIR=/home/tester/srv/media-data
+ExecStart=/usr/bin/python3 /usr/local/lib/homelab/homelab_deploy.py

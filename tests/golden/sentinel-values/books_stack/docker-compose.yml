@@ -1,0 +1,25 @@
+---
+# Ansible managed
+name: books-stack
+
+networks:
+  default:
+    name: sentinel_net
+    external: true
+
+services:
+  # Calibre-Web Automated: the ebook library, read in the browser or synced to a Kobo.
+  # The image has its own healthcheck.
+  calibre:
+    image: docker.io/crocodilestick/calibre-web-automated:pinned
+    environment:
+      PUID: "4242"
+      PGID: "4343"
+      TZ: Pacific/Test
+    volumes:
+      - /home/tester/srv/books-stack/appdata/calibre:/config
+      - /home/tester/srv/media-data/media/books:/calibre-library
+      - /home/tester/srv/media-data/books-ingest:/cwa-book-ingest
+    ports:
+      - "198.51.100.7:18083:8083"
+    restart: unless-stopped
