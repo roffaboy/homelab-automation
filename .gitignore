@@ -7,3 +7,6 @@ __pycache__/
 .vscode/
 .venv/
 .ansible/
+
+# GSD planning files (local only; they describe weak spots of this setup)
+.planning/
